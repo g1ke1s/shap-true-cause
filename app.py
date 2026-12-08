@@ -23,11 +23,11 @@ PHYSICAL = ['dT', 'power', 'wear_torque']
 PLACEBO = ['temp_sum', 'torque_rpm_sum', 'wear_torque_sum']
 TUNED = dict(learning_rate=0.042902233912047165, max_depth=6, max_features=0.743375481502503,
              min_samples_leaf=12, n_estimators=165, subsample=0.7177795568278342, random_state=SEED)
-EXAMPLES = {   # real test-set rows
+EXAMPLES = {   # real rows from our test set
     'Heat failure (row 4851)':      ('L', 303.7, 312.1, 1363.0, 51.8, 90.0),
     'Power failure (row 6540)':     ('M', 301.4, 310.7, 1368.0, 63.7, 92.0),
     'Overstrain failure (row 6497)': ('L', 300.8, 309.9, 1312.0, 65.3, 192.0),
-    'Healthy machine (row 100)':    ('L', 298.8, 308.9, 1852.0, 25.0, 57.0),
+    'Healthy machine (row 4871)':   ('L', 303.7, 312.4, 1513.0, 40.1, 135.0),
 }
 
 
@@ -178,6 +178,16 @@ with right:
 # ---------------- the research question, live
 st.divider()
 st.header("Does SHAP find the true cause? Live check")
+s1, s2, s3 = st.columns(3)
+with s1, st.container(border=True):
+    st.markdown("#### 1. We know the true cause\nAI4I failures come from fixed rules. "
+                "So we can compute exactly how much credit each input deserves (**black bars**).")
+with s2, st.container(border=True):
+    st.markdown("#### 2. We ask SHAP the same question\nTwo models: one with **physical** features "
+                "(temperature gap, power, wear × torque) and one with **placebo** features that look similar but mean nothing.")
+with s3, st.container(border=True):
+    st.markdown("#### 3. We score the match\n**Faithfulness** = how close SHAP's credit is to the true rule. "
+                "**1.0** means a perfect match. We also compare the two SHAP versions.")
 if not fired.any():
     st.info("No true failure rule fires for this input, so there is no true cause to compare with. "
             "Load one of the failure examples in the sidebar to see the check.")
